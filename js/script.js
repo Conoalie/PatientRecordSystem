@@ -1,29 +1,57 @@
 //Array for patients
 const patients = []
+let nextId = 1
 
-//Linking form fields to patient fields
-document.getElementById("patient-form").addEventListener("submit", function (event) 
-{
-  event.preventDefault(); //stops the default behaviour of submitting a form causing the page to reload
-  const patient = 
-  {
+//function to read in the form and create a patient
+function readForm() {
+  const sexBox = document.querySelector('input[name="sex"]:checked');
+  return {
     firstName: document.getElementById("firstName").value.trim(),
     lastName: document.getElementById("lastName").value.trim(),
     dob: document.getElementById("dob").value,
-    height: document.getElementById("height").value,
-    weight: document.getElementById("weight").value,
-    sex: document.getElementById("sex").value.trim(),
+    height: Number(document.getElementById("height").value),
+    weight: Number(document.getElementById("weight").value),
+    sex: sexBox ? sexBox.value : "",
     mobile: document.getElementById("mobile").value.trim(),
     email: document.getElementById("email").value.trim(),
-    healthInfo: document.getElementById("healthInfo").value.trim()
+    health: document.getElementById("health").value.trim()
   };
+}
 
-  validate(patient)
+function addPatient(p)
+{
+  p.id = "P" + nextId;
+  nextId++;
+  patients.push(p);
+  return p.id;
+}
 
-  console.log(patient);
-  patients.push(patient);
+function handleSubmit(event) {
+  event.preventDefault();
+  const p = readForm();
+
+  const errors = validate(p);
+  if (errors.length > 0) {
+    showErrorPopup(errors);
+    return;
+  }
+
+  const newId = addPatient(p);
+  let message = "Patient " + newId + " added.";
+
+  showSuccessPopup(message);
   console.log(patients);
-});
+}
+
+function showErrorPopup(errors) {
+  alert("The patient was not saved. Please fix the following:\n\n- " + errors.join("\n- "));
+}
+
+function showSuccessPopup(text) {
+  alert(text);
+}
+
+document.getElementById("patient-form").addEventListener("submit", handleSubmit);
 
 //function to validate input patient data
 function validate(p) {
@@ -38,10 +66,10 @@ function validate(p) {
   if (p.dob === "" || calculateAge(p.dob) < 0 || calculateAge(p.dob) > 120) {
     errors.push("Date of birth must be a valid date giving an age of 0-120.");
   }
-  if (p.height === "" || p.height < 30 || p.height > 200) {
+  if (p.height < 30 || p.height > 200) {
     errors.push("Height must be between 30 and 200 cm.");
   }
-  if (p.weight === "" || p.weight < 1 || p.weight > 200) {
+  if (p.weight < 1 || p.weight > 200) {
     errors.push("Weight must be between 1 and 200 kg.");
   }
   if (p.sex === "") {
@@ -85,18 +113,3 @@ function getCategory(bmi)
   if (bmi < 30) return "Overweight";
   return "Obese";
 }
-
-/*
-let patientID = "Patient ID";
-let firstName = "First Name";
-let lastName = "Last Name";
-let dateOfBirth = new Date();
-let height = 150; //cm
-let weight = 100; //kg
-let sex = "Male";
-let mobileNo = "07123456789";
-let eMail = "FirstNameLastName@outlook.co.uk";
-let healthInfo = "Health Info";
-let BMI = 50; //weight divided by height
-let BMICategory = "Normal"; //Underweight: below 18.5; Normal: 18.5–24.9; Overweight: 25.0–29.9; Obese: 30 or above. 
-*/
