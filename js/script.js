@@ -73,20 +73,25 @@ document.getElementById("patient-form").addEventListener("submit", handleSubmit)
 //function to validate input patient data
 function validate(p) {
   const errors = [];
+  const nameCheck = /^[A-Za-z' -]+$/;
 
   if (p.firstName.length < 2 || p.firstName.length > 20) {
-    errors.push("First name must be 2-20 letters.");
+    errors.push("First name must be 2-20 characters.");
+  } else if (!nameCheck.test(p.firstName)) {
+    errors.push("First name can only contain letters, spaces, hyphens and apostrophes.");
   }
   if (p.lastName.length < 2 || p.lastName.length > 30) {
-    errors.push("Last name must be 2-30 letters.");
+    errors.push("Last name must be 2-30 characters.");
+  } else if (!nameCheck.test(p.lastName)) {
+    errors.push("Last name can only contain letters, spaces, hyphens and apostrophes.");
   }
   if (p.dob === "" || calculateAge(p.dob) < 0 || calculateAge(p.dob) > 120) {
     errors.push("Date of birth must be a valid date giving an age of 0-120.");
   }
-  if (p.height < 30 || p.height > 200) {
+  if (!(p.height >= 30 && p.height <= 200)) {
     errors.push("Height must be between 30 and 200 cm.");
   }
-  if (p.weight < 1 || p.weight > 200) {
+  if (!(p.weight >= 1 && p.weight <= 200)) {
     errors.push("Weight must be between 1 and 200 kg.");
   }
   if (p.sex === "") {
