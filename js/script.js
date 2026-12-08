@@ -1,6 +1,22 @@
 //Array for patients
-const patients = []
-let nextId = 1
+let patients = [];
+let nextId = 1;
+
+function loadData() {
+  const savedPatients = localStorage.getItem("patients");
+  const savedNextId = localStorage.getItem("nextId");
+  if (savedPatients !== null) {
+    patients = JSON.parse(savedPatients);
+  }
+  if (savedNextId !== null) {
+    nextId = Number(savedNextId);
+  }
+}
+
+function saveData() {
+  localStorage.setItem("patients", JSON.stringify(patients));
+  localStorage.setItem("nextId", nextId);
+}
 
 //function to read in the form and create a patient
 function readForm() {
@@ -23,6 +39,7 @@ function addPatient(p)
   p.id = "P" + nextId;
   nextId++;
   patients.push(p);
+  saveData();
   return p.id;
 }
 
@@ -113,3 +130,5 @@ function getCategory(bmi)
   if (bmi < 30) return "Overweight";
   return "Obese";
 }
+
+loadData();
