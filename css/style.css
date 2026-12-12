@@ -22,3 +22,18 @@ button {
     font-size: 1rem;
     cursor: pointer;
 }
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+th, td {
+  border: 1px solid #999;
+  padding: 6px;
+  text-align: left;
+}
