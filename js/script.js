@@ -106,6 +106,37 @@ function validate(p) {
   return errors;
 }
 
+function showPatients() {
+  const emptyBox = document.getElementById("empty-state");
+  if (patients.length === 0) {
+    emptyBox.textContent = "No patient records yet. Add a patient using the form.";
+  } else {
+    emptyBox.textContent = "";
+  }
+
+  let rows = "";
+  for (let i = 0; i < patients.length; i++) {
+    const p = patients[i];
+    const bmi = calculateBMI(p.weight, p.height);
+    rows += "<tr>" +
+      "<td>" + p.id + "</td>" +
+      "<td>" + p.firstName + " " + p.lastName + "</td>" +
+      "<td>" + calculateAge(p.dob) + "</td>" +
+      "<td>" + p.sex + "</td>" +
+      "<td>" + bmi.toFixed(1) + "</td>" +
+      "<td>" + getCategory(bmi) + "</td>" +
+      "<td>" + p.mobile + "</td>" +
+      "<td>" + p.email + "</td>" +
+      "<td>" + p.health + "</td>" +
+      "</tr>";
+  }
+  document.getElementById("patient-rows").innerHTML = rows;
+}
+
+function refreshPage() {
+  showPatients();
+}
+
 //Calculation Functions
 
 //function to calculate age from date of birth
@@ -137,3 +168,4 @@ function getCategory(bmi)
 }
 
 loadData();
+refreshPage();

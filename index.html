@@ -52,7 +52,27 @@
         <button type="submit" id="save-btn">Add patient</button>
     </form>
     
-    <h2>Patients</h2>
+    <h2>All patients</h2>
+    <div class="table-wrap">
+        <table>
+            <caption>Patient records</caption>
+            <thead>
+                <tr>
+                    <th scope="col">ID</th>
+                    <th scope="col">Name</th>
+                    <th scope="col">Age</th>
+                    <th scope="col">Sex</th>
+                    <th scope="col">BMI</th>
+                    <th scope="col">Category</th>
+                    <th scope="col">Mobile</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Health info</th>
+                </tr>
+            </thead>
+            <tbody id="patient-rows"></tbody>
+        </table>
+    </div>
+    <p id="empty-state"></p>
 
 </body>
 
