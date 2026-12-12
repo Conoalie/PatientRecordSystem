@@ -37,3 +37,8 @@ th, td {
   padding: 6px;
   text-align: left;
 }
+
+:focus-visible {
+  outline: 3px solid #005fcc;
+  outline-offset: 2px;
+}

@@ -54,10 +54,9 @@ function handleSubmit(event) {
   }
 
   const newId = addPatient(p);
-  let message = "Patient " + newId + " added.";
-
-  showSuccessPopup(message);
-  console.log(patients);
+  showSuccessPopup("Patient " + newId + " added.");
+  document.getElementById("patient-form").reset();
+  refreshPage();
 }
 
 function showErrorPopup(errors) {
