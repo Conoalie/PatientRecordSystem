@@ -1,6 +1,7 @@
 //Array for patients
 let patients = [];
 let nextId = 1;
+let editingId = "";
 
 function loadData() {
   const savedPatients = localStorage.getItem("patients");
@@ -53,9 +54,21 @@ function handleSubmit(event) {
     return;
   }
 
-  const newId = addPatient(p);
-  showSuccessPopup("Patient " + newId + " added.");
-  document.getElementById("patient-form").reset();
+  if (editingId === "") {
+    const newId = addPatient(p);
+    showSuccessPopup("Patient " + newId + " added.");
+    document.getElementById("patient-form").reset();
+  } else {
+    for (let i = 0; i < patients.length; i++) {
+      if (patients[i].id === editingId) {
+        p.id = editingId;
+        patients[i] = p;
+      }
+    }
+    saveData();
+    showSuccessPopup("Patient " + editingId + " updated.");
+    stopEditing();
+  }
   refreshPage();
 }
 
@@ -127,7 +140,7 @@ function showPatients() {
       "<td>" + p.mobile + "</td>" +
       "<td>" + p.email + "</td>" +
       "<td>" + p.health + "</td>" +
-      "<td><button type='button' onclick=\"deletePatient('" + p.id + "')\">Delete</button></td>" +
+      "<td><button type='button' onclick=\"editPatient('" + p.id + "')\">Edit</button> " + "<button type='button' onclick=\"deletePatient('" + p.id + "')\">Delete</button></td>" +
       "</tr>";
   }
   document.getElementById("patient-rows").innerHTML = rows;
@@ -147,9 +160,40 @@ function deletePatient(id) {
       patients.splice(i, 1);
     }
   }
+  if (editingId === id) {
+    stopEditing();
+  }
   saveData();
   refreshPage();
   showSuccessPopup("Patient " + id + " deleted.");
+}
+
+function editPatient(id) {
+  for (let i = 0; i < patients.length; i++) {
+    const p = patients[i];
+    if (p.id === id) {
+      document.getElementById("firstName").value = p.firstName;
+      document.getElementById("lastName").value = p.lastName;
+      document.getElementById("dob").value = p.dob;
+      document.getElementById("height").value = p.height;
+      document.getElementById("weight").value = p.weight;
+      document.getElementById("mobile").value = p.mobile;
+      document.getElementById("email").value = p.email;
+      document.getElementById("health").value = p.health;
+      document.querySelector('input[name="sex"][value="' + p.sex + '"]').checked = true;
+    }
+  }
+  editingId = id;
+  document.getElementById("submit-btn").textContent = "Save changes to " + id;
+  document.getElementById("cancel-edit-btn").hidden = false;
+  document.getElementById("firstName").focus();
+}
+
+function stopEditing() {
+  editingId = "";
+  document.getElementById("patient-form").reset();
+  document.getElementById("submit-btn").textContent = "Add patient";
+  document.getElementById("cancel-edit-btn").hidden = true;
 }
 
 //Calculation Functions
@@ -181,6 +225,8 @@ function getCategory(bmi)
   if (bmi < 30) return "Overweight";
   return "Obese";
 }
+
+document.getElementById("cancel-edit-btn").addEventListener("click", stopEditing);
 
 loadData();
 refreshPage();
