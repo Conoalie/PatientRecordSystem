@@ -127,6 +127,7 @@ function showPatients() {
       "<td>" + p.mobile + "</td>" +
       "<td>" + p.email + "</td>" +
       "<td>" + p.health + "</td>" +
+      "<td><button type='button' onclick=\"deletePatient('" + p.id + "')\">Delete</button></td>" +
       "</tr>";
   }
   document.getElementById("patient-rows").innerHTML = rows;
@@ -134,6 +135,21 @@ function showPatients() {
 
 function refreshPage() {
   showPatients();
+}
+
+function deletePatient(id) {
+  const sure = confirm("Delete patient " + id + "? This cannot be undone.");
+  if (sure === false) {
+    return;
+  }
+  for (let i = 0; i < patients.length; i++) {
+    if (patients[i].id === id) {
+      patients.splice(i, 1);
+    }
+  }
+  saveData();
+  refreshPage();
+  showSuccessPopup("Patient " + id + " deleted.");
 }
 
 //Calculation Functions
