@@ -35,6 +35,7 @@ function readForm() {
   };
 }
 
+//Add patient to storage
 function addPatient(p)
 {
   p.id = "P" + nextId;
@@ -44,20 +45,21 @@ function addPatient(p)
   return p.id;
 }
 
+//Action taken when the "Add Patient/submit" button is pressed
 function handleSubmit(event) {
   event.preventDefault();
-  const p = readForm();
+  const p = readForm(); //create a patient by reading the form fields
 
-  const errors = validate(p);
-  if (errors.length > 0) {
+  const errors = validate(p); //validate the data in the form fields, add each failed validation to the errors variable
+  if (errors.length > 0) { //if there are errors, show the pop up and return
     showErrorPopup(errors);
     return;
   }
 
-  if (editingId === "") {
+  if (editingId === "") { //if we're not editing a patient record (editingID is blank), create a new patient record 
     const newId = addPatient(p);
     showSuccessPopup("Patient " + newId + " added.");
-    document.getElementById("patient-form").reset();
+    document.getElementById("patient-form").reset(); //reset the form back to blank
   } else {
     for (let i = 0; i < patients.length; i++) {
       if (patients[i].id === editingId) {
@@ -82,7 +84,7 @@ function showSuccessPopup(text) {
 
 document.getElementById("patient-form").addEventListener("submit", handleSubmit);
 
-//function to validate input patient data
+//Validate input patient data
 function validate(p) {
   const errors = [];
   const nameCheck = /^[A-Za-z' -]+$/;
@@ -118,17 +120,55 @@ function validate(p) {
   return errors;
 }
 
+//Display the patient data in the table 
 function showPatients() {
+  const search = document.getElementById("search").value.trim().toLowerCase();
+  const category = document.getElementById("filter-category").value;
+  const sortBy = document.getElementById("sort-by").value;
+
+  //Keep only the patients that match the search and filter
+  const list = [];
+  for (let i = 0; i < patients.length; i++) {
+    const p = patients[i];
+    const text = (p.id + " " + p.firstName + " " + p.lastName).toLowerCase();
+    const patientCategory = getCategory(calculateBMI(p.weight, p.height));
+
+    if (text.includes(search) && (category === "" || patientCategory === category)) {
+      list.push(p);
+    }
+  }
+
+  //Sort the list
+  if (sortBy === "name") {
+    list.sort(function (a, b) {
+      return a.lastName.localeCompare(b.lastName);
+    });
+  }
+  if (sortBy === "age") {
+    list.sort(function (a, b) {
+      return calculateAge(b.dob) - calculateAge(a.dob);
+    });
+  }
+  if (sortBy === "bmi") {
+    list.sort(function (a, b) {
+      return calculateBMI(b.weight, b.height) - calculateBMI(a.weight, a.height);
+    });
+  }
+
+  //Empty-state messages
   const emptyBox = document.getElementById("empty-state");
   if (patients.length === 0) {
     emptyBox.textContent = "No patient records yet. Add a patient using the form.";
+  } else if (list.length === 0) {
+    emptyBox.textContent = "No patients match your search or filter.";
   } else {
     emptyBox.textContent = "";
   }
 
+  //Build the table rows
   let rows = "";
-  for (let i = 0; i < patients.length; i++) {
-    const p = patients[i];
+  for (let i = 0; i < list.length; i++) {
+    const p = list[i];
     const bmi = calculateBMI(p.weight, p.height);
     rows += "<tr>" +
       "<td>" + p.id + "</td>" +
@@ -140,34 +180,14 @@ function showPatients() {
       "<td>" + p.mobile + "</td>" +
       "<td>" + p.email + "</td>" +
       "<td>" + p.health + "</td>" +
-      "<td><button type='button' onclick=\"editPatient('" + p.id + "')\">Edit</button> " + "<button type='button' onclick=\"deletePatient('" + p.id + "')\">Delete</button></td>" +
+      "<td><button type='button' onclick=\"editPatient('" + p.id + "')\">Edit</button> " +
+      "<button type='button' onclick=\"deletePatient('" + p.id + "')\">Delete</button></td>" +
       "</tr>";
   }
   document.getElementById("patient-rows").innerHTML = rows;
 }
 
-function refreshPage() {
-  showPatients();
-}
-
-function deletePatient(id) {
-  const sure = confirm("Delete patient " + id + "? This cannot be undone.");
-  if (sure === false) {
-    return;
-  }
-  for (let i = 0; i < patients.length; i++) {
-    if (patients[i].id === id) {
-      patients.splice(i, 1);
-    }
-  }
-  if (editingId === id) {
-    stopEditing();
-  }
-  saveData();
-  refreshPage();
-  showSuccessPopup("Patient " + id + " deleted.");
-}
-
+//Edit a patient record
 function editPatient(id) {
   for (let i = 0; i < patients.length; i++) {
     const p = patients[i];
@@ -194,6 +214,28 @@ function stopEditing() {
   document.getElementById("patient-form").reset();
   document.getElementById("submit-btn").textContent = "Add patient";
   document.getElementById("cancel-edit-btn").hidden = true;
+}
+
+function deletePatient(id) {
+  const sure = confirm("Delete patient " + id + "? This cannot be undone.");
+  if (sure === false) {
+    return;
+  }
+  for (let i = 0; i < patients.length; i++) {
+    if (patients[i].id === id) {
+      patients.splice(i, 1);
+    }
+  }
+  if (editingId === id) {
+    stopEditing();
+  }
+  saveData();
+  refreshPage();
+  showSuccessPopup("Patient " + id + " deleted.");
+}
+
+function refreshPage() {
+  showPatients();
 }
 
 //Calculation Functions
@@ -227,6 +269,9 @@ function getCategory(bmi)
 }
 
 document.getElementById("cancel-edit-btn").addEventListener("click", stopEditing);
+document.getElementById("search").addEventListener("input", showPatients);
+document.getElementById("filter-category").addEventListener("change", showPatients);
+document.getElementById("sort-by").addEventListener("change", showPatients);
 
 loadData();
 refreshPage();

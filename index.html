@@ -54,6 +54,27 @@
     </form>
     
     <h2>All patients</h2>
+
+    <label for="search">Search by name or ID</label>
+    <input type="search" id="search">
+
+    <label for="filter-category">BMI category</label>
+    <select id="filter-category">
+        <option value="">All</option>
+        <option>Underweight</option>
+        <option>Normal</option>
+        <option>Overweight</option>
+        <option>Obese</option>
+    </select>
+
+    <label for="sort-by">Sort by</label>
+    <select id="sort-by">
+        <option value="added">Order added</option>
+        <option value="name">Last name (A-Z)</option>
+        <option value="age">Age (oldest first)</option>
+        <option value="bmi">BMI (highest first)</option>
+    </select>
+
     <div class="table-wrap">
         <table>
             <caption>Patient records</caption>
